@@ -111,7 +111,7 @@ function createSddEngineerCode(seed, vin, brand, accessOption) {
   // function to generate the engineer code
 
   seed = seed.toUpperCase().trim();
-  vin = vin.toUpperCase().trim();
+  vin = vin.toUpperCase().trim().replace(/[\s-]/g, '');
 
   // base cipher values needed for the mapping process
   const BASE_CIPHER_KEY         = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -124,8 +124,12 @@ function createSddEngineerCode(seed, vin, brand, accessOption) {
   if (CHECK_INPUT_VALUES.error) {
     return { error: CHECK_INPUT_VALUES.error, password: false, brand:brand };
   }
+  const REQUESTED_BRAND = brand;
   // set the brand to whatever was detected from the VIN if applicable
   brand = CHECK_INPUT_VALUES.brand;
+  if (brand !== REQUESTED_BRAND) {
+    accessOption = remapAccessOption(accessOption, REQUESTED_BRAND, brand);
+  }
 
   // build the cipher maps needed
   const SEED_CIPHER_MAP = mapStringsToKeyValues(SEED_CIPHER_VALUES, BASE_CIPHER_KEY);
@@ -164,6 +168,19 @@ function detectBrand(vin) {
     default:
       return false;
   }
+}
+
+function remapAccessOption(accessOption, fromBrand, toBrand) {
+  const FROM_OPTIONS = fromBrand === 'JAG' ? JAGUAR_OPTIONS : LANDROVER_OPTIONS;
+  const TO_OPTIONS = toBrand === 'JAG' ? JAGUAR_OPTIONS : LANDROVER_OPTIONS;
+  const OPTION_NAME = FROM_OPTIONS[accessOption];
+
+  if (OPTION_NAME) {
+    const MATCHING_OPTION = Object.entries(TO_OPTIONS).find(([, name]) => name === OPTION_NAME);
+    if (MATCHING_OPTION) return MATCHING_OPTION[0];
+  }
+
+  return toBrand === 'JAG' ? 'CR' : 'CP';
 }
 
 function generatePassword(seed, passwordCipherMap, brand, accessOption) {

@@ -41,7 +41,7 @@ from datetime import datetime
 # Generate a seed if needed - not really useful in practice, mostly used to test this code
 def generate_random_seed(short_vin,seed_dictionary):
     # create a random time, with python random.range(x,y) means equal or greater than x, to less than y
-    random_time = str(random.randrange(0, 24)).zfill(2) + ':' + str(random.randrange(0, 61)).zfill(2)
+    random_time = str(random.randrange(0, 24)).zfill(2) + ':' + str(random.randrange(0, 60)).zfill(2)
     random_seed_list = [0] * 10
     # take the values from the VIN and time and put them in the right places in the seed
     random_seed_list[0] = short_vin[:1]
@@ -160,11 +160,11 @@ for current_argument, current_value in arguments:
         print(help_text)
         sys.exit(2)
     elif current_argument in ("-v", "--vin"):
-        full_vin = current_value.upper()
+        full_vin = current_value.upper().strip().replace(' ', '').replace('-', '')
         # You don't actually need the full VIN in order to create or check the seed, it just uses the last 6 digits, so shove them into a handy variable. 
         short_vin = full_vin[11:17]
     elif current_argument in ("-s", "--seed"):
-        seed = current_value.upper()
+        seed = current_value.upper().strip()
     elif current_argument in ("-o", "--option"):
         access_option = current_value.upper()    
     elif current_argument in ("-g", "--gen"):
